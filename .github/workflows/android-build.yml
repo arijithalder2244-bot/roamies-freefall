@@ -1,0 +1,107 @@
+name: Android Build (Roamies Freefall)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: "Also build signed Release APK (requires GitHub Secrets)"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  build-and-test:
+    name: Test & Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle with caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Determine Gradle command
+        id: gradle_cmd
+        run: |
+          if [ -f "./gradlew" ] && [ -f "./gradle/wrapper/gradle-wrapper.jar" ]; then
+            chmod +x ./gradlew
+            echo "cmd=./gradlew" >> "$GITHUB_OUTPUT"
+          else
+            echo "cmd=gradle" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run unit tests (Debug)
+        run: |
+          set -o pipefail
+          ${{ steps.gradle_cmd.outputs.cmd }} testDebugUnitTest --stacktrace 2>&1 | tee test-build.log
+
+      - name: Build Debug APK
+        run: |
+          set -o pipefail
+          ${{ steps.gradle_cmd.outputs.cmd }} assembleDebug --stacktrace 2>&1 | tee -a test-build.log
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: roamies-freefall-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: test-build.log
+          if-no-files-found: warn
+
+      - name: Build signed Release APK (optional, Secrets only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_release == true }}
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "Release signing secrets are missing. Configure all four RELEASE_* GitHub Secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 --decode > release-keystore.jks
+          ${{ steps.gradle_cmd.outputs.cmd }} assembleRelease \
+            -Pandroid.injected.signing.store.file="$PWD/release-keystore.jks" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASS" \
+            --stacktrace
+          rm -f release-keystore.jks
+
+      - name: Upload Release APK artifact
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_release == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: roamies-freefall-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

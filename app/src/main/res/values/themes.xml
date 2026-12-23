@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.RoamiesFreefall" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/rf_bg</item>
+        <item name="android:statusBarColor">@color/rf_bg</item>
+        <item name="android:navigationBarColor">@color/rf_panel</item>
+    </style>
+</resources>

@@ -1,0 +1,23 @@
+                    GNU AFFERO GENERAL PUBLIC LICENSE
+                       Version 3, 19 November 2007
+
+ Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+ Everyone is permitted to copy and distribute verbatim copies
+ of this license document, but changing it is not allowed.
+
+Note on scope for Roamies Freefall (Android Edition):
+Concepts, visual identity, and design adaptations derived from Roamies
+(https://github.com/KenKaiii/Roamies) are licensed under the GNU Affero
+General Public License v3.0 (AGPL-3.0). Third-party libraries retain their
+own respective licenses (see THIRD_PARTY_NOTICES.md).
+
+Full canonical text of the GNU Affero General Public License v3.0:
+https://www.gnu.org/licenses/agpl-3.0.txt
+
+Summary of key obligations when distributing or hosting modified AGPL-3.0 code:
+1. You may run, study, share, and modify the software.
+2. Any distributed binary or modified version must keep copyright notices and
+   provide complete corresponding source code under AGPL-3.0.
+3. If modified AGPL-3.0 code is used to provide a network service to users,
+   those users must be offered access to the corresponding source code.
+4. No warranty is provided (AS IS).

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rf_bg">#FF051214</color>
+    <color name="rf_panel">#FF071A1C</color>
+    <color name="rf_secondary">#FF173C3B</color>
+    <color name="rf_mint">#FF78FFE2</color>
+    <color name="rf_ink">#FFE8FFF8</color>
+</resources>
