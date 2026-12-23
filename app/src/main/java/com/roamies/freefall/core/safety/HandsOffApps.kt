@@ -34,7 +34,7 @@ object HandsOffApps {
     )
 
     private val BLOCKED_SUBSTRINGS: List<String> = listOf(
-        ".bank",
+        "bank",
         "banking",
         "keychain",
         "password",
